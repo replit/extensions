@@ -109,7 +109,9 @@ export async function verifyJWTAndDecode(token: string, key: string) {
     throw new Error("Invalid JWT. Missing claim exp in payload");
   }
 
-  if (exp < now + TOLERANCE) {
+  // Allow a small clock-skew window after expiration, rather than
+  // rejecting tokens before their expiration time.
+  if (exp <= now - TOLERANCE) {
     throw new Error("Expired JWT. exp claim must be in the future");
   }
 
